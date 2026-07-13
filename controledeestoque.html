@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Controle de Estoque</title>
+</head>
+<body>
+
+<h1>CONTROLE DE ESTOQUE</h1>
+
+<input type="text" id="produto" placeholder="Nome do Produto">
+<input type="number" id="quantidade" placeholder="Quantidade">
+
+<button onclick="cadastrar()">Cadastrar</button>
+<button onclick="visualizar()">Visualizar</button>
+
+<div id="lista"></div>
+
+<script>
+
+let _produtos = JSON.parse(localStorage.getItem('produtos')) || [];
+
+function cadastrar(){
+
+    let produto = document.getElementById('produto').value;
+    let quantidade = document.getElementById('quantidade').value;
+
+    let obj = {
+        produto,
+        quantidade
+    };
+
+    let existe = false;
+
+    _produtos.forEach((item)=>{
+
+        if(item.produto === produto){
+            existe = true;
+        }
+
+    });
+
+    if(existe){
+
+        alert('Produto já existe');
+
+    }else{
+
+        _produtos.push(obj);
+
+        localStorage.setItem(
+            'produtos',
+            JSON.stringify(_produtos)
+        );
+
+        visualizar();
+    }
+}
+
+function visualizar(){
+
+    let lista = document.getElementById('lista');
+
+    lista.innerHTML = '';
+
+    _produtos.forEach((produto,i)=>{
+
+        lista.innerHTML += `
+            Produto: ${produto.produto}<br>
+            Quantidade: ${produto.quantidade}<br>
+
+            <button onclick="editar(${i})">
+                Editar
+            </button>
+
+            <button onclick="deletar(${i})">
+                Deletar
+            </button>
+
+            <br><br>
+        `;
+    });
+}
+
+function editar(i){
+
+    let novoProduto = prompt(
+        'Novo produto',
+        _produtos[i].produto
+    );
+
+    let novaQuantidade = prompt(
+        'Nova quantidade',
+        _produtos[i].quantidade
+    );
+
+    if(novoProduto){
+
+        _produtos[i].produto = novoProduto;
+        _produtos[i].quantidade = novaQuantidade;
+
+        localStorage.setItem(
+            'produtos',
+            JSON.stringify(_produtos)
+        );
+
+        visualizar();
+    }
+}
+
+function deletar(i){
+
+    alert('Produto removido');
+
+    _produtos.splice(i,1);
+
+    localStorage.setItem(
+        'produtos',
+        JSON.stringify(_produtos)
+    );
+
+    visualizar();
+}
+
+</script>
+
+</body>
+</html>
